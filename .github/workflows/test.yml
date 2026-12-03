@@ -11,6 +11,12 @@ permissions:
 env:
   SKIP_INTEGRATION_TESTS: 'true'
 
+concurrency:
+  # A newer commit cancels the older in-progress run of the same PR.
+  # Pushes to main get a unique group, so they are never cancelled.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   spm_linux:
     name: SPM, Linux, Swift 6.3
